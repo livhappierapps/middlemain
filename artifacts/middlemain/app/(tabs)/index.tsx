@@ -240,7 +240,7 @@ export default function HomeScreen() {
           {[
             { icon: 'terminal', label: 'Open Bridge Terminal', sub: 'Test and debug AI code', route: '/(tabs)/terminal', color: theme.primary },
             { icon: 'link', label: 'Manage Connections', sub: 'Add or configure AI APIs', route: '/(tabs)/connections', color: theme.secondary },
-            { icon: 'settings', label: 'Settings & Themes', sub: 'Customize your workspace', route: '/(tabs)/settings', color: theme.accent },
+            { icon: 'settings', label: 'Settings & Themes', sub: 'Customize your workspace', route: '/settings', color: theme.accent },
           ].map((action) => (
             <NeonCard key={action.label} onPress={() => router.push(action.route as any)} accentColor={action.color} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 }}>
               <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: action.color + '22', alignItems: 'center', justifyContent: 'center' }}>

@@ -27,6 +27,7 @@ import { captureRef } from 'react-native-view-shot';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NeonCard } from '@/components/NeonCard';
 import { NeonText } from '@/components/NeonText';
+import { BackButton } from '@/components/BackButton';
 import { ThemedBackground } from '@/components/ThemedBackground';
 import { NeonButton } from '@/components/NeonButton';
 import { ServerGrokNotice } from '@/components/ServerGrokNotice';
@@ -1655,6 +1656,7 @@ export default function CouncilScreen() {
         <View style={{ paddingTop: topInset + 10, paddingHorizontal: 16, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: theme.border, backgroundColor: theme.surface + 'E6' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <BackButton />
               <NeonText size={16} weight="700" letterSpacing={3}>COUNCIL</NeonText>
               <View style={{ backgroundColor: theme.primary + '22', borderWidth: 1, borderColor: theme.primary, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
                 <Text style={{ color: theme.primary, fontSize: 9, fontFamily: 'Inter_700Bold', letterSpacing: 1 }}>

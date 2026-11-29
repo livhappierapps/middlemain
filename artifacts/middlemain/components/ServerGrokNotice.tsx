@@ -36,7 +36,7 @@ export function ServerGrokNotice() {
         </Text>
       </View>
       <TouchableOpacity
-        onPress={() => router.push('/(tabs)/settings')}
+        onPress={() => router.push('/settings')}
         accessibilityRole="button"
         accessibilityLabel="Open Settings to add the server xAI key"
         style={{ paddingVertical: 8, paddingLeft: 4 }}

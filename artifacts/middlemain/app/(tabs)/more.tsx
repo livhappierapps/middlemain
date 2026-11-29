@@ -20,9 +20,9 @@ function stylesFor(theme: AppTheme) {
 }
 
 const MORE_DESTINATIONS = [
-  { route: '/(tabs)/council' as const, title: 'Council', description: 'Bring connected AIs together in a room.', icon: 'users' as const },
-  { route: '/(tabs)/debug' as const, title: 'Debug', description: 'Inspect a repository and run build checks.', icon: 'alert-triangle' as const },
-  { route: '/(tabs)/settings' as const, title: 'Settings', description: 'Manage app preferences and local data.', icon: 'settings' as const },
+  { route: '/council' as const, title: 'Council', description: 'Bring connected AIs together in a room.', icon: 'users' as const },
+  { route: '/debug' as const, title: 'Debug', description: 'Inspect a repository and run build checks.', icon: 'alert-triangle' as const },
+  { route: '/settings' as const, title: 'Settings', description: 'Manage app preferences and local data.', icon: 'settings' as const },
 ];
 
 export default function MoreScreen() {

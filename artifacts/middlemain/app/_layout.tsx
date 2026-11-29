@@ -29,6 +29,11 @@ function RootLayoutNav() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      {/* Reached from the More tab / Home. Kept out of (tabs): hidden NativeTabs
+          routes cannot be focused on the iOS Liquid Glass tab bar. */}
+      <Stack.Screen name="council" options={{ headerShown: false }} />
+      <Stack.Screen name="debug" options={{ headerShown: false }} />
+      <Stack.Screen name="settings" options={{ headerShown: false }} />
       <Stack.Screen
         name="paywall"
         options={{ headerShown: false, presentation: "modal" }}

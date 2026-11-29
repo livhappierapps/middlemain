@@ -36,9 +36,6 @@ function NativeTabLayout() {
         <Icon sf={{ default: "ellipsis", selected: "ellipsis" }} />
         <Label>More</Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="council" hidden />
-      <NativeTabs.Trigger name="debug" hidden />
-      <NativeTabs.Trigger name="settings" hidden />
     </NativeTabs>
   );
 }
@@ -133,23 +130,6 @@ function ClassicTabLayout() {
         }}
       />
       <Tabs.Screen
-        name="council"
-        options={{
-          href: null,
-          title: "Council",
-          tabBarIcon: ({ color, focused }) =>
-            isIOS ? (
-              <SymbolView
-                name={focused ? "person.3.fill" : "person.3"}
-                tintColor={color}
-                size={22}
-              />
-            ) : (
-              <Feather name="users" size={20} color={color} />
-            ),
-        }}
-      />
-      <Tabs.Screen
         name="guide"
         options={{
           title: "Man in",
@@ -167,19 +147,6 @@ function ClassicTabLayout() {
         }}
       />
       <Tabs.Screen
-        name="debug"
-        options={{
-          href: null,
-          title: "Debug",
-          tabBarIcon: ({ color }) =>
-            isIOS ? (
-              <SymbolView name="ant" tintColor={color} size={22} />
-            ) : (
-              <Feather name="alert-triangle" size={20} color={color} />
-            ),
-        }}
-      />
-      <Tabs.Screen
         name="hands"
         options={{
           title: "Human Hands",
@@ -188,23 +155,6 @@ function ClassicTabLayout() {
           tabBarIcon: ({ color }) => (
             <MaterialCommunityIcons name="hand-wave-outline" size={21} color={color} />
           ),
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          href: null,
-          title: "Settings",
-          tabBarIcon: ({ color, focused }) =>
-            isIOS ? (
-              <SymbolView
-                name={focused ? "gearshape.fill" : "gearshape"}
-                tintColor={color}
-                size={22}
-              />
-            ) : (
-              <Feather name="settings" size={20} color={color} />
-            ),
         }}
       />
       <Tabs.Screen

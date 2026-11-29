@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NeonButton } from '@/components/NeonButton';
 import { NeonCard } from '@/components/NeonCard';
 import { NeonText } from '@/components/NeonText';
+import { BackButton } from '@/components/BackButton';
 import { ThemedBackground } from '@/components/ThemedBackground';
 import { ThemeSelector } from '@/components/ThemeSelector';
 import { SUBSCRIPTION_PLANS, TERMS_OF_USE_URL } from '@/constants/products';
@@ -204,7 +205,8 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={{ paddingHorizontal: 16, marginBottom: 20 }}>
+        <View style={{ paddingHorizontal: 16, marginBottom: 20, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <BackButton />
           <NeonText size={20} weight="700" letterSpacing={3}>SETTINGS</NeonText>
         </View>
 

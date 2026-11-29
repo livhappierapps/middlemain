@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackButton } from '@/components/BackButton';
 import { ThemedBackground } from '@/components/ThemedBackground';
 import { useTheme } from '@/context/ThemeContext';
 import { useAI } from '@/context/AIContext';
@@ -317,7 +318,7 @@ export default function DebugScreen() {
     container: {
       flexGrow: 1,
       paddingTop: insets.top + 8,
-      paddingBottom: insets.bottom + 90,
+      paddingBottom: insets.bottom + 24,
     },
     header: {
       flexDirection: 'row' as const,
@@ -480,6 +481,7 @@ export default function DebugScreen() {
       <PageScrollView style={{ flex: 1 }} contentContainerStyle={S.container} keyboardShouldPersistTaps="handled" bottomOffset={32}>
           {/* Header */}
           <View style={S.header}>
+            <BackButton />
             <Text style={S.headerTitle}>Debug</Text>
             <View style={S.badge}>
               <Text style={S.badgeText}>NO EAS BUILD</Text>

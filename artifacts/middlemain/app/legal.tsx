@@ -4,14 +4,14 @@ import * as WebBrowser from 'expo-web-browser';
 import React, { useState } from 'react';
 import { Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AUTO_RENEW_DISCLOSURE, PRICE_CHANGE_DISCLAIMER, TERMS_OF_USE_URL } from '@/constants/products';
+import { AUTO_RENEW_DISCLOSURE, PRICE_CHANGE_DISCLAIMER, PRIVACY_POLICY_URL, SITE_URL, TERMS_OF_USE_URL, TERMS_URL } from '@/constants/products';
 import { useTheme } from '@/context/ThemeContext';
 
 const LAST_UPDATED = 'November 2, 2026';
 const APP_NAME = 'Middlemain';
 const COMPANY_NAME = 'LivHappier Apps';
 const CONTACT_EMAIL = 'oblivionhappier@icloud.com';
-const WEBSITE = 'livhappierapps.com';
+const WEBSITE = SITE_URL;
 
 const PRIVACY_POLICY = `DATA-HANDLING SUMMARY
 Updated: ${LAST_UPDATED}
@@ -187,9 +187,7 @@ export default function LegalScreen() {
         {/* View on web button */}
         <TouchableOpacity
           onPress={() => WebBrowser.openBrowserAsync(
-            activeTab === 'privacy'
-              ? 'https://livhappierapps.com/apps/middlemain/privacypolicy'
-              : 'https://livhappierapps.com/apps/middlemain/terms'
+            activeTab === 'privacy' ? PRIVACY_POLICY_URL : TERMS_URL
           )}
           style={{
             flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
@@ -199,7 +197,7 @@ export default function LegalScreen() {
         >
           <Feather name="external-link" size={13} color={theme.textMuted} />
           <Text style={{ color: theme.textMuted, fontSize: 12, fontFamily: 'Inter_500Medium' }}>
-            View on livhappierapps.com
+            View on the web
           </Text>
         </TouchableOpacity>
 

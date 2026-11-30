@@ -23,7 +23,7 @@ import { NeonText } from '@/components/NeonText';
 import { BackButton } from '@/components/BackButton';
 import { ThemedBackground } from '@/components/ThemedBackground';
 import { ThemeSelector } from '@/components/ThemeSelector';
-import { SUBSCRIPTION_PLANS, TERMS_OF_USE_URL } from '@/constants/products';
+import { APP_SITE_URL, PRIVACY_POLICY_URL, SUBSCRIPTION_PLANS, TERMS_OF_USE_URL, TERMS_URL } from '@/constants/products';
 import { BillingIssueBanner } from '@/components/BillingIssueBanner';
 import { usePurchase } from '@/context/PurchaseContext';
 import { useCouncil } from '@/context/CouncilContext';
@@ -701,9 +701,9 @@ export default function SettingsScreen() {
         {/* Legal & Info */}
         <SectionHeader title="LEGAL & INFO" />
         <View style={{ backgroundColor: theme.surface + 'E6', marginHorizontal: 16, borderRadius: theme.radius, overflow: 'hidden', borderWidth: 1, borderColor: theme.border }}>
-          <SettingRow icon="globe" label="Middlemain on the Web" onPress={() => WebBrowser.openBrowserAsync('https://livhappierapps.com/apps/middlemain')} accent={theme.accent} />
-          <SettingRow icon="shield" label="Privacy Policy" onPress={() => WebBrowser.openBrowserAsync('https://livhappierapps.com/apps/middlemain/privacypolicy')} accent={theme.primary} />
-          <SettingRow icon="file-text" label="Terms & Conditions" onPress={() => WebBrowser.openBrowserAsync('https://livhappierapps.com/apps/middlemain/terms')} accent={theme.primary} />
+          <SettingRow icon="globe" label="Middlemain on the Web" onPress={() => WebBrowser.openBrowserAsync(APP_SITE_URL)} accent={theme.accent} />
+          <SettingRow icon="shield" label="Privacy Policy" onPress={() => WebBrowser.openBrowserAsync(PRIVACY_POLICY_URL)} accent={theme.primary} />
+          <SettingRow icon="file-text" label="Terms & Conditions" onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)} accent={theme.primary} />
           <SettingRow icon="file" label="Terms of Use (Apple EULA)" onPress={() => WebBrowser.openBrowserAsync(TERMS_OF_USE_URL)} accent={theme.primary} />
           <SettingRow icon="book-open" label="Legal, Pricing & Subscriptions" onPress={() => router.push('/legal?tab=terms')} accent={theme.primary} />
           <SettingRow icon="info" label="App Version" value={APP_VERSION} />

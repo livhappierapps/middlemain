@@ -34,7 +34,10 @@ export const ONE_TIME_FALLBACK_PRICE: Record<string, string> = {
 };
 
 export const TERMS_OF_USE_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
-export const PRIVACY_POLICY_URL = 'https://livhappierapps.com/apps/middlemain/privacypolicy';
+export const SITE_URL = 'https://livhappierapps-static.onrender.com';
+export const APP_SITE_URL = `${SITE_URL}/apps/middlemain`;
+export const PRIVACY_POLICY_URL = `${APP_SITE_URL}/privacypolicy`;
+export const TERMS_URL = `${APP_SITE_URL}/terms`;
 
 export const AUTO_RENEW_DISCLOSURE =
   'Payment is charged to your Apple ID account at confirmation of purchase. ' +

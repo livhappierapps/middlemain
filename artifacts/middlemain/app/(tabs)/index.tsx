@@ -22,6 +22,7 @@ import { ThemedBackground } from '@/components/ThemedBackground';
 import { useAI } from '@/context/AIContext';
 import { BillingIssueBanner } from '@/components/BillingIssueBanner';
 import { usePurchase } from '@/context/PurchaseContext';
+import { APP_SITE_URL } from '@/constants/products';
 import { useTheme } from '@/context/ThemeContext';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -240,7 +241,7 @@ export default function HomeScreen() {
           {[
             { icon: 'terminal', label: 'Open Bridge Terminal', sub: 'Test and debug AI code', route: '/(tabs)/terminal', color: theme.primary },
             { icon: 'link', label: 'Manage Connections', sub: 'Add or configure AI APIs', route: '/(tabs)/connections', color: theme.secondary },
-            { icon: 'settings', label: 'Settings & Themes', sub: 'Customize your workspace', route: '/(tabs)/settings', color: theme.accent },
+            { icon: 'settings', label: 'Settings & Themes', sub: 'Customize your workspace', route: '/settings', color: theme.accent },
           ].map((action) => (
             <NeonCard key={action.label} onPress={() => router.push(action.route as any)} accentColor={action.color} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 }}>
               <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: action.color + '22', alignItems: 'center', justifyContent: 'center' }}>
@@ -279,11 +280,11 @@ export default function HomeScreen() {
         )}
         {/* Footer */}
         <TouchableOpacity
-          onPress={() => WebBrowser.openBrowserAsync('https://livhappierapps.com/apps/middlemain')}
+          onPress={() => WebBrowser.openBrowserAsync(APP_SITE_URL)}
           style={{ marginTop: 28, marginBottom: 8, alignItems: 'center', paddingVertical: 8 }}
         >
           <Text style={{ color: theme.textMuted, fontSize: 11, fontFamily: 'Inter_400Regular', letterSpacing: 0.5 }}>
-            livhappierapps.com/apps/middlemain
+            {APP_SITE_URL.replace('https://', '')}
           </Text>
           <Text style={{ color: theme.textMuted, fontSize: 10, fontFamily: 'Inter_400Regular', marginTop: 2, opacity: 0.6 }}>
             by LivHappier Apps · Beta v0.1

@@ -74,9 +74,14 @@ console.log('All credentials are ready to build');
 
 test('in-app data summary discloses remote storage instead of claiming no collection', () => {
   const legal = readFileSync('artifacts/middlemain/app/legal.tsx', 'utf8');
+  const products = readFileSync('artifacts/middlemain/constants/products.ts', 'utf8');
   assert.match(legal, /backend stores room names/);
   assert.match(legal, /uninstalling does not delete copies/);
-  assert.match(legal, /apps\/middlemain\/privacypolicy/);
+  assert.match(products, /SITE_URL = 'https:\/\/livhappierapps-static\.onrender\.com'/);
+  assert.match(products, /PRIVACY_POLICY_URL = `\$\{APP_SITE_URL\}\/privacypolicy`/);
+  assert.match(legal, /PRIVACY_POLICY_URL/);
+  assert.match(legal, /TERMS_URL/);
+  assert.doesNotMatch(legal, /livhappierapps\.com/);
   assert.doesNotMatch(legal, /INFORMATION WE DO NOT COLLECT|Since we do not collect your data/);
   assert.match(legal, /SUBSCRIPTIONS AND IN-APP PURCHASES/);
   assert.match(legal, /PRICE_CHANGE_DISCLAIMER/);

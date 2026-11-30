@@ -64,8 +64,8 @@ Middlemain's Grok connector is intended for the owner's Replit agent and future 
 **How to apply:** Preserve the one-room scope, keep the public share link and MCP credential independent, and never place the credential in the server URL.
 
 ## Publisher privacy policy
-The user designated https://livhappierapps.com/apps/middlemain/privacypolicy as Middlemain's public privacy-policy page.
+The public privacy-policy page is https://livhappierapps-static.onrender.com/apps/middlemain/privacypolicy on the Render static site. The original livhappierapps.com URL is down (domain DNS still on a suspended Replit account). Liv approved switching in-app and store links to the working Render URL rather than paying Replit.
 
-**Why:** The user said the policy belongs on the publisher's website.
+**Why:** The policy belongs on the publisher's website; the Render static site is the free, working copy until the domain can be transferred.
 
-**How to apply:** Align the app's privacy link and store listing with this page; do not substitute a Replit API or preview URL.
+**How to apply:** Align the app's privacy, terms, and site links plus the App Store Connect Privacy Policy URL with the Render URLs. Do not point links back at livhappierapps.com until that domain's DNS points at the same static site.

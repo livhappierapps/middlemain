@@ -177,14 +177,14 @@ test('repository preflight API checks a bounded snapshot and rejects unsafe path
   };
   const before = providerCalls;
   const response = await fetch(base + '/debug/repository-preflight', { method: 'POST',
-    headers: { 'content-type': 'application/json' }, body: JSON.stringify(source) });
+    headers: { 'content-type': 'application/json', 'x-executive-key': key }, body: JSON.stringify(source) });
   assert.equal(response.status, 200);
   const report = await response.json();
   assert.equal(report.commit, source.commit);
   assert.ok(report.findings.syntaxTypes.some((f: { code: string }) => f.code === 'TS2322'));
   assert.match(report.summary, /never guarantees/);
   const unsafe = await fetch(base + '/debug/repository-preflight', { method: 'POST',
-    headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...source, files: [{ path: '../escape.ts', content: '' }] }) });
+    headers: { 'content-type': 'application/json', 'x-executive-key': key }, body: JSON.stringify({ ...source, files: [{ path: '../escape.ts', content: '' }] }) });
   assert.equal(unsafe.status, 400);
   assert.ok(!(await unsafe.text()).includes('/home/'));
   assert.equal(providerCalls, before);
@@ -192,7 +192,7 @@ test('repository preflight API checks a bounded snapshot and rejects unsafe path
 
 test('single-file checks validate their mode and report compiler errors without using AI', async () => {
   const callsBefore = providerCalls;
-  const headers = { 'content-type': 'application/json' };
+  const headers = { 'content-type': 'application/json', 'x-executive-key': key };
   const unsupported = await fetch(base + '/debug/typecheck', {
     method: 'POST',
     headers,

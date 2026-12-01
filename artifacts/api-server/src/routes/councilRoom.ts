@@ -79,6 +79,17 @@ for (const persisted of loadRooms()) {
   });
 }
 
+/** Read-only session counts for the Leo bridge status endpoint. No room data leaves this module. */
+export function getCouncilSessionStats(): { councilRooms: number; councilRoomsWithClients: number; wsClients: number; aiStreamsInFlight: number } {
+  let withClients = 0, wsClients = 0, streams = 0;
+  for (const room of rooms.values()) {
+    if (room.clients.size > 0) withClients += 1;
+    wsClients += room.clients.size;
+    streams += room.activeStreams.size;
+  }
+  return { councilRooms: rooms.size, councilRoomsWithClients: withClients, wsClients, aiStreamsInFlight: streams };
+}
+
 function genId(): string {
   return randomBytes(18).toString("base64url");
 }

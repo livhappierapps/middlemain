@@ -2,8 +2,10 @@ import express, { type Express, type ErrorRequestHandler } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
+import bridgeRouter from "./routes/bridge";
 import { logger } from "./lib/logger";
 import { checkExecutiveKey, createRateLimiter } from "./lib/security";
+import { requireDebugAuth } from "./lib/bridgeAuth";
 
 const app: Express = express();
 app.disable("x-powered-by");
@@ -32,11 +34,16 @@ app.use(
     },
   }),
 );
-app.use(cors());
+// The Leo bridge is server-to-server only: no CORS headers, so browsers can't read it cross-origin.
+const corsMiddleware = cors();
+app.use((req, res, next) => {
+  if (req.path === "/api/bridge" || req.path.startsWith("/api/bridge/")) { next(); return; }
+  corsMiddleware(req, res, next);
+});
 app.use(express.json({ limit: "400kb" }));
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/api/debug", createRateLimiter(12));
+app.use("/api/debug", createRateLimiter(12), requireDebugAuth);
 const requireOwner: import("express").RequestHandler = (req, res, next) => {
   if (!checkExecutiveKey(req, res)) return;
   next();
@@ -51,6 +58,7 @@ app.use("/api/council/rooms", (req, res, next) => {
   }
   next();
 });
+app.use("/api/bridge", bridgeRouter);
 app.use("/api", router);
 const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   if (res.headersSent) { res.end(); return; }

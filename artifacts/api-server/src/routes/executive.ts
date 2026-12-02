@@ -2,6 +2,8 @@ import { Router, type Request, type Response } from "express";
 import { logger } from "../lib/logger";
 import { getXaiKey, hasXaiKey, setXaiKey } from "../lib/xaiKey";
 import { checkExecutiveKey } from "../lib/security";
+import { getMemoryMachineConfig, memoryMachineClient, memoryMachineStatus } from "../lib/memoryMachine";
+import type { Memory } from "../lib/memory/types";
 
 const executiveRouter = Router();
 const XAI_BASE = "https://api.x.ai/v1";
@@ -78,6 +80,24 @@ function getMcpUrl(): string {
   );
 }
 
+/**
+ * The rebuilt Memory Machine (REST + service key) when MEMORY_MACHINE_ENABLED
+ * is on; otherwise null and the legacy MCP path below is used unchanged.
+ */
+function rebuiltMemoryMachine() {
+  return memoryMachineClient(getMemoryMachineConfig(), undefined, 10_000);
+}
+
+function formatMemories(items: Memory[]): string {
+  return items
+    .map((m) => {
+      const when = (m.occurredAt ?? m.createdAt ?? "").slice(0, 10) || "unknown date";
+      const body = m.body ? ` — ${m.body.replace(/\s+/g, " ").trim().slice(0, 400)}` : "";
+      return `- [${m.kind}] ${m.title} (${when})${body}`;
+    })
+    .join("\n");
+}
+
 /** Calls an MCP tool on Leo's Memory Machine. */
 async function mcpToolCall(
   toolName: string,
@@ -151,8 +171,9 @@ executiveRouter.get("/executive/status", (req: Request, res: Response) => {
   if (!checkExecutiveKey(req, res)) return;
   res.json({
     status: "online",
-    memoryMachineUrl: getMcpUrl(),
-    memoryConfigured: !!process.env["LEO_MEMORY_TOKEN"] && !memoryAuthFailureLogged,
+    memoryMachineUrl: getMemoryMachineConfig().enabled ? getMemoryMachineConfig().url : getMcpUrl(),
+    memoryConfigured: getMemoryMachineConfig().enabled || (!!process.env["LEO_MEMORY_TOKEN"] && !memoryAuthFailureLogged),
+    memoryMachine: memoryMachineStatus(),
     grokConfigured: hasXaiKey(),
     capabilities: ["chat", "memory/search", "memory/save", "memory/recent"],
   });
@@ -279,6 +300,12 @@ executiveRouter.post(
     }
 
     try {
+      const mm = rebuiltMemoryMachine();
+      if (mm) {
+        const { items } = await mm.listMemories({ search: query.trim().slice(0, 500), match: "any", limit: 10 });
+        res.json({ result: formatMemories(items ?? []), items: items ?? [] });
+        return;
+      }
       const result = await mcpToolCall("search_memories", { query });
       res.json({ result });
     } catch (err: unknown) {
@@ -316,6 +343,13 @@ executiveRouter.post(
     }
 
     try {
+      const mm = rebuiltMemoryMachine();
+      if (mm) {
+        const cleanTags = Array.isArray(tags) ? tags.filter((t) => typeof t === "string" && t.trim()).map((t) => t.trim().slice(0, 64)).slice(0, 20) : [];
+        const saved = await mm.saveMemory({ title: title.trim().slice(0, 200), body: content, kind: "note", source: "middlemain-leo", tags: cleanTags });
+        res.json({ result: `Saved "${saved.title}"`, saved: true, id: saved.id });
+        return;
+      }
       const result = await mcpToolCall("save_memory", { title, content, tags });
       res.json({ result, saved: true });
     } catch (err: unknown) {
@@ -345,6 +379,13 @@ executiveRouter.post(
     const { limit = 5 } = req.body as { limit?: number };
 
     try {
+      const mm = rebuiltMemoryMachine();
+      if (mm) {
+        const n = Math.min(Math.max(Math.trunc(Number(limit)) || 5, 1), 20);
+        const { items } = await mm.listMemories({ kind: "conversation", limit: n });
+        res.json({ result: formatMemories(items ?? []), items: items ?? [] });
+        return;
+      }
       const result = await mcpToolCall("list_recent_conversations", {
         limit: Math.min(limit, 20),
       });

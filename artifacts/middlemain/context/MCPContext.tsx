@@ -1,4 +1,4 @@
-import { DEFAULT_MEMORY_MACHINE_URL } from '@/constants/demoEndpoints';
+import { DEFAULT_MEMORY_MACHINE_URL, isRetiredReplitUrl } from '@/constants/demoEndpoints';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
@@ -97,7 +97,7 @@ export function MCPProvider({ children }: { children: React.ReactNode }) {
         saved.credentialState,
       );
       const hydrated: MCPConfig = {
-        url: saved.url?.trim() ? saved.url : DEFAULT_MEMORY_MACHINE_URL,
+        url: saved.url?.trim() && !isRetiredReplitUrl(saved.url) ? saved.url : DEFAULT_MEMORY_MACHINE_URL,
         token: credential.value,
         credentialState: credential.state,
       };
@@ -168,7 +168,7 @@ export function MCPProvider({ children }: { children: React.ReactNode }) {
     const current = configRef.current;
     const url = current.url.trim().replace(/\/$/, '');
     const token = current.token.trim().replace(/^Bearer\s+/i, '');
-    if (!url) { setErrorMsg('Enter the Memory Machine URL first.'); setStatus('error'); return; }
+    if (!url) { setErrorMsg('Memory Machine is not configured yet. Enter its URL once the new host is live.'); setStatus('error'); return; }
     if (!token) { setErrorMsg('Enter the MCP token first.'); setStatus('error'); return; }
     setStatus('connecting');
     setErrorMsg(null);

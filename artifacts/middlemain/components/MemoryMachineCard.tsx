@@ -194,13 +194,18 @@ export function MemoryMachineCard() {
       {/* Config fields — hidden when connected */}
       {status !== 'connected' && (
         <>
+          {!config.url.trim() ? (
+            <Text style={{ color: theme.textMuted, fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 18, marginBottom: 8 }}>
+              Not configured yet. The new Memory Machine host isn't live, so there is no default address. Enter its URL here once it is.
+            </Text>
+          ) : null}
           <Text style={labelStyle}>MEMORY MACHINE URL</Text>
           <TextInput
             style={inputStyle}
             value={config.url}
             onChangeText={(v) => updateConfig({ url: v })}
             editable={!storageBlocked}
-            placeholder="https://your-memory-machine.replit.app/api/mcp"
+            placeholder="Not configured yet: https://<host>/api/mcp"
             placeholderTextColor={theme.textMuted}
             autoCapitalize="none"
             autoCorrect={false}

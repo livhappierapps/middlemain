@@ -21,6 +21,7 @@ import { themeBackgrounds } from '@/constants/backgrounds';
 import { BillingIssueBanner } from '@/components/BillingIssueBanner';
 import { PENDING_APPROVAL_MESSAGE, usePurchase } from '@/context/PurchaseContext';
 import { useTheme } from '@/context/ThemeContext';
+import { GOD_MODE } from '@/constants/buildFlavor';
 
 const PRO_BENEFITS = [
   'Ad-free across the whole app',
@@ -46,6 +47,22 @@ export default function PaywallScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     await purchaseSubscription(selected);
   };
+
+  if (GOD_MODE) {
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.background, paddingTop: topInset + 10, paddingHorizontal: 16 }}>
+        <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Close">
+          <Feather name="x" size={22} color={theme.primary} />
+        </TouchableOpacity>
+        <Text style={{ color: theme.primary, fontSize: 22, fontFamily: 'Inter_700Bold', textAlign: 'center', marginTop: 40 }}>
+          Everything is unlocked
+        </Text>
+        <Text style={{ color: theme.textMuted, fontSize: 14, fontFamily: 'Inter_400Regular', textAlign: 'center', marginTop: 12, lineHeight: 21 }}>
+          This is your personal god mode build. All Pro features, themes, backgrounds and theme packs are on, with no ads and nothing to buy.
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>

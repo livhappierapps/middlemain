@@ -12,6 +12,7 @@ import {
   THEME_EXPANSION2_SKU,
 } from '@/constants/products';
 import { useTheme } from '@/context/ThemeContext';
+import { GOD_MODE } from '@/constants/buildFlavor';
 
 type IapModule = typeof import('expo-iap');
 type IapPurchase = import('expo-iap').Purchase;
@@ -157,11 +158,11 @@ export function PurchaseProvider({ children }: { children: React.ReactNode }) {
   const themePack2Owned = owned.has(THEME_EXPANSION2_SKU);
 
   useEffect(() => {
-    setExpansion2Unlocked(themePack2Owned);
+    setExpansion2Unlocked(GOD_MODE || themePack2Owned);
   }, [themePack2Owned, setExpansion2Unlocked]);
 
   useEffect(() => {
-    setExpansionUnlocked(themePackOwned);
+    setExpansionUnlocked(GOD_MODE || themePackOwned);
   }, [themePackOwned, setExpansionUnlocked]);
 
   const persist = useCallback((next: Set<string>) => {
@@ -447,19 +448,20 @@ export function PurchaseProvider({ children }: { children: React.ReactNode }) {
   }, [refreshEntitlements]);
 
   const value = useMemo<PurchaseContextValue>(() => {
-    const tier = tierFromOwned(owned);
+    // Personal god mode build only: everything unlocked, nothing to buy.
+    const tier: SubscriptionTier = GOD_MODE ? 'yearly' : tierFromOwned(owned);
     const isPro = tier !== 'free';
     return {
       tier,
       isPro,
-      hasRemovedAds: isPro || owned.has(REMOVE_ADS_SKU),
-      hasThemeExpansion: owned.has(THEME_EXPANSION_SKU),
-      hasThemeExpansion2: owned.has(THEME_EXPANSION2_SKU),
-      purchasesAvailable: !!IAP && connected,
+      hasRemovedAds: GOD_MODE || isPro || owned.has(REMOVE_ADS_SKU),
+      hasThemeExpansion: GOD_MODE || owned.has(THEME_EXPANSION_SKU),
+      hasThemeExpansion2: GOD_MODE || owned.has(THEME_EXPANSION2_SKU),
+      purchasesAvailable: !GOD_MODE && !!IAP && connected,
       loading,
       busySku,
-      pendingApprovalSku,
-      billingIssue,
+      pendingApprovalSku: GOD_MODE ? null : pendingApprovalSku,
+      billingIssue: GOD_MODE ? null : billingIssue,
       priceFor: (sku: string) => prices[sku] ?? FALLBACK_PRICE[sku] ?? '',
       purchaseSubscription,
       purchaseAdRemoval,

@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AdBanner } from '@/components/AdBanner';
 import { AisAndEarsBridgeCard } from '@/components/AisAndEarsBridgeCard';
 import { MemoryMachineCard } from '@/components/MemoryMachineCard';
+import { AIControlCard } from '@/components/AIControlCard';
 import { ConnectionCard } from '@/components/ConnectionCard';
 import { NeonButton } from '@/components/NeonButton';
 import { NeonText } from '@/components/NeonText';
@@ -315,6 +316,14 @@ export default function ConnectionsScreen() {
             MEMORY BRIDGE
           </Text>
           <MemoryMachineCard />
+        </View>
+
+        {/* AI Control via MCP (separate from the bridges above) */}
+        <View style={{ paddingTop: 4 }}>
+          <Text style={{ color: theme.textMuted, fontSize: 10, fontFamily: 'Inter_600SemiBold', letterSpacing: 1.5, paddingHorizontal: 16, marginBottom: 10 }}>
+            AI CONTROL VIA MCP
+          </Text>
+          <AIControlCard />
         </View>
 
         {/* Divider */}

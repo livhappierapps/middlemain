@@ -14,6 +14,8 @@ const WS_PING_INTERVAL_MS = 15_000;
 const WS_PING_TIMEOUT_MS = 10_000;
 const WS_MAX_RECONNECT_ATTEMPTS = 8;
 const WS_RECONNECT_BASE_MS = 1_000;
+const WS_FATAL_CLOSE_CODES = new Set([4001, 4003, 4503, 1009]);
+const CONNECT_TIMEOUT_MS = 90_000;
 
 const CONFIG_KEY = '@aie_bridge_config';
 const CREDENTIAL_STORAGE_ERROR =
@@ -121,6 +123,7 @@ export function AisAndEarsProvider({ children }: { children: React.ReactNode }) 
   const wsPingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const wsPingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shouldReconnectRef = useRef(false);
+  const sessionRef = useRef<Session | null>(null);
   const recordingRef = useRef<Audio.Recording | null>(null);
   const hearingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const audioGenerationRef = useRef(0);
@@ -242,7 +245,6 @@ export function AisAndEarsProvider({ children }: { children: React.ReactNode }) 
     wsRef.current = ws;
 
     ws.onopen = () => {
-      wsReconnectAttemptsRef.current = 0;
       // Keepalive ping every 15s
       stopWsPing();
       wsPingIntervalRef.current = setInterval(() => {
@@ -273,9 +275,25 @@ export function AisAndEarsProvider({ children }: { children: React.ReactNode }) 
 
     ws.onerror = () => {};
 
-    ws.onclose = () => {
+    ws.onclose = (ev) => {
       stopWsPing();
       if (!shouldReconnectRef.current) return;
+      const expired = (() => {
+        const exp = sessionRef.current?.expiresAt;
+        if (!exp) return false;
+        return Date.parse(exp) <= Date.now();
+      })();
+      if (WS_FATAL_CLOSE_CODES.has(ev.code) || expired) {
+        shouldReconnectRef.current = false;
+        emit({
+          type: 'bridge_error',
+          content:
+            ev.code === 4003 || expired
+              ? 'Bridge session expired. Tap Connect to mint a new session — do not reuse the old WebSocket URL.'
+              : `Bridge audio stream closed (${ev.code}). Reconnect to mint a new session.`,
+        });
+        return;
+      }
       const attempts = wsReconnectAttemptsRef.current;
       if (attempts >= WS_MAX_RECONNECT_ATTEMPTS) {
         emit({ type: 'bridge_error', content: 'Bridge audio stream: max reconnect attempts reached.' });
@@ -300,6 +318,7 @@ export function AisAndEarsProvider({ children }: { children: React.ReactNode }) 
     }
     wsUrlRef.current = null;
     wsReconnectAttemptsRef.current = 0;
+    sessionRef.current = null;
     setSession(null);
     setStatus('idle');
     setHearingOn(false);
@@ -327,6 +346,8 @@ export function AisAndEarsProvider({ children }: { children: React.ReactNode }) 
     setStatus('connecting');
     setErrorMsg(null);
     try {
+      // Wake a spun-down free instance before the billable session POST.
+      await resilientFetch(`${domain}/api/healthz`, {}, { timeoutMs: CONNECT_TIMEOUT_MS, retries: 0 });
       const res = await resilientFetch(
         `${domain}/api/bridge/session`,
         {
@@ -339,10 +360,11 @@ export function AisAndEarsProvider({ children }: { children: React.ReactNode }) 
           }),
         },
         // Creating a session may be billable; never replay an uncertain POST.
-        { timeoutMs: 12_000, retries: 0 },
+        { timeoutMs: CONNECT_TIMEOUT_MS, retries: 0 },
       );
       if (!res.ok) throw new Error(`Session failed: ${res.status}`);
       const data: Session = await res.json();
+      sessionRef.current = data;
       setSession(data);
       setStatus('connected');
       wsUrlRef.current = data.wsUrl;
@@ -366,6 +388,14 @@ export function AisAndEarsProvider({ children }: { children: React.ReactNode }) 
   }, [session, emit]);
 
   const startAudioChunks = useCallback(async () => {
+    if (Platform.OS === 'android') {
+      emit({
+        type: 'bridge_error',
+        content:
+          'Live hearing is not supported on Android yet. The recorder writes a compressed format into a file named .wav, which AIs & Ears cannot decode as PCM16. Use the web client or an iPhone until a native PCM16 24 kHz mono path exists.',
+      });
+      return false;
+    }
     const generation = audioGenerationRef.current;
     if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
       emit({ type: 'bridge_error', content: 'Audio connection is not ready. Reconnect AIs & Ears before testing Hear.' });

@@ -793,6 +793,14 @@ export function CouncilProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const startSharedAudio = useCallback(async (activeParticipants: CouncilParticipant[]) => {
+    if (Platform.OS === 'android') {
+      setParticipants(prev => prev.map(p => ({
+        ...p,
+        hearingOn: false,
+        sessionError: 'Live hearing is not supported on Android yet. The recorder writes a compressed format into a file named .wav, which AIs & Ears cannot decode as PCM16. Use the web client or an iPhone until a native PCM16 24 kHz mono path exists.',
+      })));
+      return;
+    }
     const generation = audioGeneration.current;
     const { status } = await Audio.requestPermissionsAsync();
     if (generation !== audioGeneration.current) return;
@@ -866,6 +874,20 @@ export function CouncilProvider({ children }: { children: React.ReactNode }) {
   const toggleHearing = useCallback(async (participantId: string) => {
     let currentParticipant = participants.find((p) => p.id === participantId);
     if (!currentParticipant) return;
+    if (Platform.OS === 'android') {
+      setParticipants((prev) =>
+        prev.map((p) =>
+          p.id === participantId
+            ? {
+                ...p,
+                hearingOn: false,
+                sessionError: 'Live hearing is not supported on Android yet. The recorder writes a compressed format into a file named .wav, which AIs & Ears cannot decode as PCM16. Use the web client or an iPhone until a native PCM16 24 kHz mono path exists.',
+              }
+            : p,
+        ),
+      );
+      return;
+    }
 
     // Clear any prior error when the user manually retries
     if (currentParticipant.sessionError) {

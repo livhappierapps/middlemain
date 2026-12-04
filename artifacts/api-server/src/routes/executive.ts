@@ -44,12 +44,14 @@ let memoryAuthFailureLogged = false;
 
 class MemoryAuthUnavailableError extends Error {}
 
-function logMemoryAuthFailureOnce(reason: "not_configured" | "rejected"): void {
+function logMemoryAuthFailureOnce(
+  reason: "not_configured" | "url_not_configured" | "rejected",
+): void {
   if (memoryAuthFailureLogged) return;
   memoryAuthFailureLogged = true;
   logger.warn(
     { reason },
-    "Memory Machine credentials unavailable; memory calls will be skipped",
+    "Memory Machine unavailable (not configured or credentials rejected); memory calls will be skipped",
   );
 }
 
@@ -71,11 +73,36 @@ function respondMemoryUnavailable(
   });
 }
 
-function getMcpUrl(): string {
-  return (
+/**
+ * The one Memory Machine config value: MEMORY_MACHINE_URL.
+ * There is deliberately NO default host. Until the new independent Memory
+ * Machine is live this is unset, memory calls are skipped, and /executive/status
+ * reports memoryMachineConfigured: false.
+ *
+ * A bare origin (https://host) gets the MCP path appended, so the same value
+ * works as the base URL the REST client expects. A value that already carries a
+ * path is used as-is. LEO_MEMORY_MACHINE_URL is read only as a legacy alias.
+ */
+function getMcpUrl(): string | null {
+  const raw = (
+    process.env["MEMORY_MACHINE_URL"] ||
     process.env["LEO_MEMORY_MACHINE_URL"] ||
-    "https://the-memory-machine.replit.app/api/mcp"
-  );
+    ""
+  ).trim();
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    if (url.pathname === "/" && !url.search) return `${url.origin}/api/mcp`;
+    return raw.replace(/\/+$/, "");
+  } catch {
+    return null;
+  }
+}
+
+function memoryUnavailableReason(): "url_not_configured" | "not_configured" | "rejected" {
+  if (!getMcpUrl()) return "url_not_configured";
+  return process.env["LEO_MEMORY_TOKEN"] ? "rejected" : "not_configured";
 }
 
 /** Calls an MCP tool on Leo's Memory Machine. */
@@ -83,10 +110,12 @@ async function mcpToolCall(
   toolName: string,
   args: Record<string, unknown>
 ): Promise<string> {
+  const mcpUrl = getMcpUrl();
+  if (!mcpUrl) throw new MemoryAuthUnavailableError("MEMORY_MACHINE_URL is not configured");
   const token = process.env["LEO_MEMORY_TOKEN"];
   if (!token) throw new MemoryAuthUnavailableError("Memory Machine token not configured");
 
-  const resp = await fetch(getMcpUrl(), {
+  const resp = await fetch(mcpUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -152,7 +181,9 @@ executiveRouter.get("/executive/status", (req: Request, res: Response) => {
   res.json({
     status: "online",
     memoryMachineUrl: getMcpUrl(),
-    memoryConfigured: !!process.env["LEO_MEMORY_TOKEN"] && !memoryAuthFailureLogged,
+    memoryMachineConfigured: getMcpUrl() !== null,
+    memoryConfigured:
+      getMcpUrl() !== null && !!process.env["LEO_MEMORY_TOKEN"] && !memoryAuthFailureLogged,
     grokConfigured: hasXaiKey(),
     capabilities: ["chat", "memory/search", "memory/save", "memory/recent"],
   });
@@ -283,9 +314,7 @@ executiveRouter.post(
       res.json({ result });
     } catch (err: unknown) {
       if (err instanceof MemoryAuthUnavailableError) {
-        logMemoryAuthFailureOnce(
-          process.env["LEO_MEMORY_TOKEN"] ? "rejected" : "not_configured",
-        );
+        logMemoryAuthFailureOnce(memoryUnavailableReason());
         respondMemoryUnavailable(res);
         return;
       }
@@ -320,9 +349,7 @@ executiveRouter.post(
       res.json({ result, saved: true });
     } catch (err: unknown) {
       if (err instanceof MemoryAuthUnavailableError) {
-        logMemoryAuthFailureOnce(
-          process.env["LEO_MEMORY_TOKEN"] ? "rejected" : "not_configured",
-        );
+        logMemoryAuthFailureOnce(memoryUnavailableReason());
         respondMemoryUnavailable(res, true);
         return;
       }
@@ -351,9 +378,7 @@ executiveRouter.post(
       res.json({ result });
     } catch (err: unknown) {
       if (err instanceof MemoryAuthUnavailableError) {
-        logMemoryAuthFailureOnce(
-          process.env["LEO_MEMORY_TOKEN"] ? "rejected" : "not_configured",
-        );
+        logMemoryAuthFailureOnce(memoryUnavailableReason());
         respondMemoryUnavailable(res);
         return;
       }

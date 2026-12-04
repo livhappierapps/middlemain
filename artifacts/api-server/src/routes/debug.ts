@@ -223,10 +223,21 @@ debugRouter.post("/debug/typecheck", async (req: Request, res: Response) => {
  * Returns the latest EAS Android + iOS build status so council agents can check it.
  */
 debugRouter.get("/debug/build-status", async (_req: Request, res: Response) => {
+  // No hard-coded checkout path: the Middlemain app directory (with eas.json
+  // and the EAS CLI + EXPO_TOKEN available) must be supplied via EAS_PROJECT_DIR.
+  // Render does not ship that checkout, so this stays "not configured" there.
+  const easProjectDir = process.env["EAS_PROJECT_DIR"]?.trim();
+  if (!easProjectDir) {
+    res.status(503).json({
+      error: "build-status is not configured",
+      hint: "Set EAS_PROJECT_DIR to the artifacts/middlemain directory on a host that has the EAS CLI and EXPO_TOKEN.",
+    });
+    return;
+  }
   try {
     const { stdout } = await execAsync(
-      "cd /home/runner/workspace/artifacts/middlemain && npx eas build:list --limit 4 --json --non-interactive 2>/dev/null",
-      { timeout: 20_000 }
+      "npx eas build:list --limit 4 --json --non-interactive 2>/dev/null",
+      { timeout: 20_000, cwd: easProjectDir }
     );
 
     // eas build:list outputs a JSON array, possibly with leading npm notices
